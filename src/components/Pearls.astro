@@ -1,0 +1,15 @@
+---
+// Untaian mutiara: n butir, menggantung sedalam "sag".
+const { n = 44, sag = 34, r = 7 } = Astro.props;
+const W = n * r * 2.02, H = sag + r * 4;
+const at = Array.from({ length: n }, (_, i) => { const t = (i + .5) / n; return [t * W, r + 2 + sag * (1 - (2 * t - 1) ** 2), i]; });
+---
+<svg class="pearls" viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
+  <defs><radialGradient id="pearl" cx=".36" cy=".3" r=".75"><stop offset="0" stop-color="#fff" /><stop offset=".38" stop-color="#fff6f1" /><stop offset=".72" stop-color="#eed3d6" /><stop offset="1" stop-color="#c79aa9" /></radialGradient></defs>
+  {at.map(([x, y, i]) => <circle cx={x.toFixed(1)} cy={y.toFixed(1)} r={(r * (.84 + .16 * Math.sin((i / (n - 1)) * Math.PI))).toFixed(2)} fill="url(#pearl)" style={`--i:${i}`} />)}
+</svg>
+<style>
+  .pearls { width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 5px 4px rgb(116 57 74 / .24)); }
+  circle { animation: bead .5s calc(.2s + var(--i) * .028s) cubic-bezier(.3, 1.5, .5, 1) backwards; transform-box: fill-box; transform-origin: center; }
+  @keyframes bead { from { opacity: 0; transform: translateY(-16px) scale(.3); } }
+</style>

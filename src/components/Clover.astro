@@ -1,0 +1,14 @@
+---
+// Semanggi dengan kelopak tembus cahaya. tone: rose | sage | shell | wine
+const { tone = 'rose', hole = false } = Astro.props;
+const id = 'c' + Math.random().toString(36).slice(2, 8);
+const tones: Record<string, string[]> = { rose: ['#f8e4dd', '#eac7c3', '#d9a3a5'], sage: ['#f0f1e3', '#d3d9bf', '#aeb894'], shell: ['#fdf7f2', '#f3dfd6', '#e2bdb4'], wine: ['#c18990', '#a8686f', '#8a4d57'] };
+const [a, b, c] = tones[tone];
+const shape = 'M50 8.5A27 27 0 0 1 91.5 50A27 27 0 0 1 50 91.5A27 27 0 0 1 8.5 50A27 27 0 0 1 50 8.5Z';
+---
+<svg class="clover" viewBox="0 0 100 100" aria-hidden="true">
+  <defs><radialGradient id={id} cx=".5" cy=".5" r=".66"><stop offset=".12" stop-color={a} /><stop offset=".6" stop-color={b} /><stop offset="1" stop-color={c} /></radialGradient></defs>
+  <path fill={`url(#${id})`} fill-opacity=".93" fill-rule="evenodd" d={shape + (hole ? 'M30 9.4a2.1 2.1 0 1 0 .01 0Z' : '')} />
+  <path d={shape} transform="translate(50 50) scale(.95) translate(-50 -50)" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width=".45" />
+  {[45, 135, 225, 315].map((r) => <g transform={`rotate(${r} 50 50)`} stroke={c} stroke-opacity=".5" stroke-width=".35" fill="none"><path d="M50 27V7M49 27Q45 17 41 10M51 27Q55 17 59 10" /></g>)}
+</svg>

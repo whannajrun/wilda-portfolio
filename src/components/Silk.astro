@@ -1,0 +1,25 @@
+---
+// Latar kain sutra cair. Warnanya diatur di src/scripts/silk.worker.ts ("dreams").
+---
+<div class="base" aria-hidden="true"></div>
+<canvas class="silk" aria-hidden="true"></canvas>
+<style>
+  .silk { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -2; opacity: 0; transition: opacity 1s; }
+  .base { position: fixed; inset: 0; z-index: -3; background: linear-gradient(160deg, #e6eccf, #fdf5e8 55%, #fbe0dc); }
+</style>
+<script>
+  // gambarnya dibuat di src/scripts/silk.worker.ts; di sini hanya mengirim scroll dan kursor
+  const cv = document.querySelector<HTMLCanvasElement>('.silk')!, small = innerWidth < 760;
+  if ('transferControlToOffscreen' in cv) {
+    const w = new Worker(new URL('../scripts/silk.worker.ts', import.meta.url), { type: 'module' });
+    const size = () => ({ w: Math.round(innerWidth * (small ? .3 : .6)), h: Math.round(innerHeight * (small ? .3 : .6)) });
+    const go = () => scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight);
+    w.onmessage = () => { cv.style.opacity = '1'; };
+    const off = cv.transferControlToOffscreen();
+    w.postMessage({ cv: off, ...size(), go: go(), small, calm: matchMedia('(prefers-reduced-motion: reduce)').matches }, [off]);
+    addEventListener('scroll', () => w.postMessage({ go: go() }), { passive: true });
+    addEventListener('resize', () => w.postMessage({ ...size(), go: go() }));
+    addEventListener('pointermove', (e) => { const s = Math.min(innerWidth, innerHeight); w.postMessage({ x: (e.clientX - innerWidth / 2) / s, y: (innerHeight / 2 - e.clientY) / s }); }, { passive: true });
+    document.addEventListener('visibilitychange', () => w.postMessage({ hidden: document.hidden }));
+  }
+</script>

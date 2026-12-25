@@ -1,0 +1,65 @@
+---
+// Album perangko: pilih perangko, ia menempel di kartu pos beserta cap tanggalnya.
+import { publications as pubs } from '../data/portfolio';
+const art = ['stamp2', 'stamp4', 'stamp1', 'stamp5', 'stamp3', 'lilium-superbum', 'lilium-martagon'];
+const tone = ['sage', 'blush', 'lilac', 'butter', 'sky', 'blush', 'sage'];
+const split = (v: string) => { const i = v.lastIndexOf(', '); return [v.slice(0, i), v.slice(i + 2)]; };
+---
+<section class="pubs" id="publications">
+  <div class="wrap">
+    <header><h2 class="swash">Publications</h2><p>{pubs.length} papers from 2022 to 2024. Pick a stamp to read its postcard.</p></header>
+    <div class="cards" aria-live="polite">
+      {pubs.map((x, i) => { const [place, date] = split(x.venue); const [m, y] = date.split(' '); return (
+        <article class:list={['card', { on: !i }]} style={`--t:var(--${tone[i]})`} inert={i > 0}>
+          <div class="msg"><p class="topic">{x.topic}</p><h3>{x.title}</h3><p>{x.summary}</p></div>
+          <div class="addr">
+            <div class="stick"><div class="stamp"><div><img src={`/img/${art[i]}.webp`} alt="" loading="lazy" draggable="false" /></div></div>
+              <svg class="mark" viewBox="0 0 150 90" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="45" cy="45" r="41" /><circle cx="45" cy="45" r="33" stroke-width="1" /><path d="M88 24q10-7 20 0t20 0 20 0M90 38q10-7 20 0t20 0 18 0M90 52q10-7 20 0t20 0 18 0M88 66q10-7 20 0t20 0 20 0" /></g><text x="45" y="43">{m.slice(0, 3)}</text><text x="45" y="61">{y}</text></svg>
+            </div>
+            <dl><div><dt>To</dt><dd>{place}</dd></div><div><dt>Sent</dt><dd>{date}</dd></div></dl>
+            <a class="btn" href={x.url} target="_blank" rel="noopener">Read the paper</a>
+          </div>
+        </article>); })}
+    </div>
+    <ul class="album">
+      {pubs.map((x, i) => <li><button type="button" aria-pressed={i ? 'false' : 'true'} aria-label={`${x.short} ${x.year}: ${x.title}`}>
+        <span class="stamp" style={`--r:${[-4, 3, -2, 4, -3, 2, -4][i]}deg;--t:var(--${tone[i]})`}><span><img src={`/img/${art[i]}.webp`} alt="" loading="lazy" draggable="false" /></span></span><b>{x.short}</b><small>{x.year}</small></button></li>)}
+    </ul>
+  </div>
+</section>
+<style>
+  .pubs { padding: clamp(50px, 6vw, 90px) 0 clamp(60px, 7vw, 100px); }
+  header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 40px; } header p { max-width: 19rem; font-weight: 600; color: var(--moss); }
+  .swash { font-size: clamp(3.9rem, 10.5vw, 11rem); }
+  .cards { display: grid; max-width: 1080px; margin: 20px auto 0; perspective: 1600px; }
+  .card { grid-area: 1/1; display: grid; grid-template-columns: 1.35fr 1fr; padding: clamp(22px, 3vw, 44px); border-radius: 10px; background: var(--paper) 0 0 / 300px, linear-gradient(120deg, #fffcf6 40%, var(--t)); background-blend-mode: multiply; box-shadow: 0 34px 60px -34px rgb(116 57 74 / .6);  opacity: 0; --tilt: -1deg; transform: rotate(var(--tilt)) rotateY(-70deg); transition: transform .6s cubic-bezier(.3, 1.1, .4, 1), opacity .25s; }
+  .card.on { opacity: 1; transform: rotate(var(--tilt)); z-index: 1; }
+  .msg { padding-right: clamp(18px, 3vw, 44px); align-self: center; } .addr { border-left: 1px solid rgb(116 57 74 / .28); padding-left: clamp(18px, 3vw, 44px); display: flex; flex-direction: column; }
+  .topic { font: italic 400 1.6rem/1 var(--display); color: #a1566a; margin-bottom: 12px; }
+  h3 { font: 400 clamp(1.5rem, 2.35vw, 2.3rem)/1.12 var(--display); letter-spacing: -.015em; color: var(--wine); margin-bottom: 14px; text-wrap: pretty; }
+  .stick { position: relative; align-self: flex-end; width: 124px; }
+  .stamp { display: block; aspect-ratio: .8; padding: 10px; background: #fffaf0; mask: radial-gradient(circle, transparent 3px, #000 3.5px) -5px -5px / 10px 10px round, linear-gradient(#000 0 0) center / calc(100% - 10px) calc(100% - 10px) no-repeat; }
+  .stamp > * { display: block; height: 100%; overflow: hidden; background: var(--t); } .stamp img { width: 100%; height: 100%; object-fit: cover; mix-blend-mode: multiply; opacity: .86; }
+  .stick { filter: drop-shadow(0 5px 6px rgb(116 57 74 / .3)); }
+  .mark { position: absolute; width: 170px; height: auto; left: -92px; bottom: -14px; color: #8b4a60; rotate: -10deg; opacity: .85; } .mark text { font: 600 16px var(--mono); text-anchor: middle; fill: currentColor; }
+  .card.on .stamp { animation: stick .5s .3s cubic-bezier(.3, 1.4, .5, 1) both; } .card.on .mark { animation: stampit .35s .75s ease-in both; }
+  @keyframes stick { from { opacity: 0; scale: 1.8; rotate: 18deg; } } @keyframes stampit { from { opacity: 0; scale: 1.7; } }
+  dl { margin: 26px 0 20px; } dl div { display: grid; grid-template-columns: 3.2rem 1fr; padding: 8px 0; border-bottom: 1px solid rgb(116 57 74 / .28); } dt { font: italic 400 1.2rem/1.3 var(--display); color: #a1566a; } dd { font-weight: 600; line-height: 1.35; }
+  .addr .btn { align-self: flex-start; margin-top: auto; }
+  .album { display: flex; justify-content: center; gap: clamp(8px, 1.6vw, 24px); margin-top: 44px; }
+  .album button { width: 124px; border: 0; background: none; padding: 6px 4px; color: var(--ink); text-align: left; }
+  .album .stamp { width: 86px; rotate: var(--r); transition: rotate .4s, translate .4s cubic-bezier(.3, 1.6, .5, 1); margin-bottom: 10px; } .album button:hover .stamp { rotate: 0deg; translate: 0 -8px; }
+  .album b, .album small { display: block; line-height: 1.25; font-size: .95rem; } .album small { font-size: .9rem; color: var(--moss); font-weight: 600; }
+  .album [aria-pressed='true'] .stamp { translate: 0 -12px; rotate: 0deg; } .album [aria-pressed='true'] b { color: #a1455f; text-decoration: underline; text-underline-offset: 4px; }
+  @media (max-width: 860px) {
+    .card { grid-template-columns: minmax(0, 1fr); --tilt: 0deg; } .msg { padding: 0 0 22px; align-self: start; } .addr { border-left: 0; border-top: 1px solid rgb(116 57 74 / .28); padding: 20px 0 0; }
+    .album { justify-content: flex-start; overflow-x: auto; margin-inline: calc(var(--pad) * -1); padding: 14px var(--pad); scrollbar-width: none; } .album li { flex: none; }
+  }
+</style>
+<script>
+  const s = document.querySelector('.pubs')!, cards = [...s.querySelectorAll<HTMLElement>('.card')], picks = [...s.querySelectorAll('.album button')];
+  picks.forEach((b, i) => b.addEventListener('click', () => {
+    cards.forEach((c, n) => { c.classList.toggle('on', n === i); c.inert = n !== i; });
+    picks.forEach((p, n) => p.setAttribute('aria-pressed', String(n === i)));
+  }));
+</script>

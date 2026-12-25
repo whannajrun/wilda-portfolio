@@ -1,0 +1,27 @@
+---
+// Pola tetap untuk tiap proyek: masalah, cara, hasil.
+const { p } = Astro.props;
+---
+<div class="notes">
+  <h3><small>{p.no}</small>{p.title}</h3>
+  <p class="ctx">{p.context}</p>
+  <dl>
+    <div><dt>Problem</dt><dd>{p.problem}</dd></div>
+    <div><dt>Approach</dt><dd>{p.approach}</dd></div>
+    <div><dt>Result</dt><dd class="res">{p.result}</dd></div>
+  </dl>
+  <p class="tools">{p.tools.join(', ')}</p>
+  {p.link && <a href={p.link.url} target="_blank" rel="noopener">{p.link.label}</a>}
+</div>
+<style>
+  h3 { font: 400 clamp(1.875rem, 3.1vw, 2.875rem)/1.06 var(--display); letter-spacing: -.02em; text-wrap: balance; }
+  small { display: block; font: italic 400 .62em/1 var(--display); letter-spacing: 0; opacity: .75; margin-bottom: .45em; }
+  .ctx { margin-top: 12px; font-weight: 600; line-height: 1.45; }
+  dl { margin-top: 22px; display: grid; gap: 14px; max-width: 58ch; }
+  dl div { display: grid; grid-template-columns: 5.6em 1fr; gap: 12px; }
+  dt { font-weight: 600; }
+  .res { font-weight: 600; }
+  .tools { margin-top: 20px; padding-top: 14px; border-top: 1px solid color-mix(in srgb, currentColor 30%, transparent); }
+  a { display: inline-block; margin-top: 10px; padding-block: 6px; font-weight: 600; }
+  @media (max-width: 520px) { dl div { grid-template-columns: 1fr; gap: 0; } }
+</style>

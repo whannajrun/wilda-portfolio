@@ -1,0 +1,21 @@
+---
+const { p } = Astro.props;
+---
+<div class="case">
+  <p class="rank">{p.rank}</p>
+  <h3>{p.title}</h3>
+  <p class="ctx">{p.context}</p>
+  <ul>{p.points.map((t) => <li>{t}</li>)}</ul>
+  <p class="tools">{p.tools.join(', ')}</p>
+  {p.link && <a class="btn" href={p.link.url} target="_blank" rel="noopener">{p.link.label}</a>}
+</div>
+<style>
+  .rank { font: italic 400 clamp(1.5rem, 2.1vw, 2.1rem)/1.1 var(--display); color: #a1566a; margin-bottom: 6px; }
+  h3 { font: 400 clamp(2.2rem, 3.8vw, 3.9rem)/1 var(--display); letter-spacing: -.03em; text-wrap: balance; color: var(--wine); }
+  .ctx { margin: 12px 0 22px; font-weight: 600; color: var(--moss); }
+  ul { max-width: 38rem; }
+  li { position: relative; padding: 0 0 12px 26px; }
+  li::before { content: ''; position: absolute; left: 0; top: .4em; width: 14px; height: 14px; background: var(--rose); clip-path: path('M7 0C7.7 5.6 8.4 6.3 14 7C8.4 7.7 7.7 8.4 7 14C6.3 8.4 5.6 7.7 0 7C5.6 6.3 6.3 5.6 7 0Z'); }
+  .tools { font-weight: 600; color: var(--moss); margin-top: 4px; }
+  .btn { margin-top: 22px; }
+</style>

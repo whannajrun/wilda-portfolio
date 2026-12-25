@@ -1,0 +1,28 @@
+---
+import { skills } from '../data/portfolio';
+const cut = (t: string) => { const i = t.indexOf(': '); return [t.slice(0, i), t.slice(i + 2)]; };
+---
+<section class="skills" id="skills">
+  <div class="wrap">
+    <h2 class="swash" data-perch>Skills</h2>
+    <ul class="set">
+      {skills.map((s, i) => (
+        <li class={`o${i}`}><h3>{s.title}</h3><dl>{s.items.map((t) => { const [a, b] = cut(t); return <div><dt>{a}</dt><dd>{b}</dd></div>; })}</dl></li>
+      ))}
+    </ul>
+  </div>
+</section>
+<style>
+  .skills { padding: clamp(50px, 6vw, 90px) 0 clamp(70px, 8vw, 120px); overflow: clip; }
+  .swash { font-size: clamp(4.4rem, 12vw, 12rem); }
+  .set { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(18px, 2.4vw, 36px); max-width: 1240px; margin: 24px auto 0; }
+  /* bingkai renda mengikuti tinggi isi, jadi teks tidak pernah terpotong */
+  .set > li { border: 54px solid transparent; border-image: url('/img/lace-frame.webp') 66 / 54px round; background: var(--paper) 0 0 / 300px, var(--bg); background-blend-mode: multiply; background-clip: padding-box; padding: clamp(20px, 2.4vw, 36px); filter: drop-shadow(0 20px 20px rgb(140 78 94 / .24)); transition: rotate .5s, translate .5s; }
+  .set > li:hover { translate: 0 -6px; rotate: -.5deg; }
+  h3 { font: 400 clamp(1.75rem, 2.5vw, 2.5rem)/1.04 var(--display); letter-spacing: -.02em; color: var(--wine); margin-bottom: 18px; text-wrap: balance; }
+  dl div { display: grid; grid-template-columns: 8.2rem 1fr; gap: 0 16px; padding: 12px 0; border-top: 1px solid rgb(116 57 74 / .2); }
+  dt { font: italic 400 1.28rem/1.2 var(--display); color: #96495e; } dd { font-weight: 600; line-height: 1.42; font-size: 1.06rem; }
+  .o0 { --bg: linear-gradient(160deg, #fffaf7, #fbe2e1); } .o1 { --bg: linear-gradient(160deg, #fcfdf5, #e6edd0); }
+  .o2 { --bg: linear-gradient(160deg, #fdfbff, #ebe0f6); } .o3 { --bg: linear-gradient(160deg, #fffdf7, #faf0d2); }
+  @media (max-width: 860px) { .set { grid-template-columns: minmax(0, 1fr); margin-inline: -10px; } .set > li { border-width: 38px; border-image-width: 38px; padding: 16px 14px; } dl div { grid-template-columns: minmax(0, 1fr); gap: 2px; } }
+</style>

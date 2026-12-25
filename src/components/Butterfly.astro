@@ -1,0 +1,30 @@
+---
+// Kupu-kupu dari kelopak lili, yang ikut membaca: terbang ke [data-perch] terdekat di layar.
+---
+<div class="fly" aria-hidden="true"><i></i><i></i></div>
+<style>
+  .fly { position: fixed; z-index: 50; left: 0; top: 0; width: clamp(64px, 6.6vw, 104px); aspect-ratio: 520 / 287; pointer-events: none; perspective: 500px; visibility: hidden; }
+  i { position: absolute; inset: 0; background: url('/img/butterfly-lily.webp') center / 100% 100%; animation: flap var(--s, 2.4s) ease-in-out infinite alternate; }
+  i:first-child { clip-path: inset(0 50% 0 0); --a: 68deg; }
+  i:last-child { clip-path: inset(0 0 0 50%); --a: -68deg; }
+  @keyframes flap { from { transform: rotateY(0); } to { transform: rotateY(var(--a)); } }
+</style>
+<script>
+  const el = document.querySelector<HTMLElement>('.fly')!, spots = [...document.querySelectorAll<HTMLElement>('[data-perch]')];
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    let x = -200, y = innerHeight * .3, fast = false, raf = 0;
+    const loop = (t: number) => {
+      const s = spots.map((e) => e.getBoundingClientRect()).find((r) => r.top > 90 && r.top < innerHeight * .9);
+      const w = el.offsetWidth;
+      const tx = s ? Math.min(s.right - w * .7, innerWidth - w - 8) : (x > innerWidth / 2 ? innerWidth + 200 : -200), ty = s ? s.top - w * .42 : innerHeight * .3;
+      const dx = tx - x, dy = ty - y, d = Math.hypot(dx, dy), go = Math.min(d / 260, 1);
+      x += dx * .045; y += dy * .06;
+      el.style.visibility = x > -150 && x < innerWidth + 100 ? 'visible' : 'hidden';
+      el.style.transform = `translate(${x}px,${y + Math.sin(t / 150) * 16 * go}px) rotate(${-14 + Math.max(-30, Math.min(30, dx * .06))}deg)`;
+      if ((d > 40) !== fast) { fast = d > 40; el.style.setProperty('--s', fast ? '.13s' : '2.4s'); }
+      raf = d > 1 ? requestAnimationFrame(loop) : 0;
+    };
+    const wake = () => { if (!raf) raf = requestAnimationFrame(loop); };
+    addEventListener('scroll', wake, { passive: true }); wake();
+  }
+</script>

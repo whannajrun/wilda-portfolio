@@ -1,0 +1,94 @@
+---
+// Tumpukan kartu penghargaan: geser, pakai panah, atau tombol keyboard.
+// Isinya dari "awards" di src/data/portfolio.ts.
+import Case from './Case.astro';
+import { awards } from '../data/portfolio';
+// kolom formulir contoh: [hasil OCR, nama kolom sebenarnya, isi, data pribadi?]
+const rows = [['Documnet', 'Document', 'Application form', 0], ['Narne', 'Name', 'Sample Person', 1], ['lD nunber', 'ID number', '0000 1111 2222', 1], ['Pages', 'Pages', '2', 0], ['Addres5', 'Address', '12 Example Street', 1], ['Ernail', 'Email', 'sample@example.com', 1]] as const;
+---
+<section class="aw" id="awards">
+  <div class="wrap">
+    <header>
+      <h2 class="swash">Awards</h2>
+      <div class="ctl"><span aria-live="polite"><b>1</b> of {awards.length}</span><button type="button" aria-label="Previous award">&#8592;</button><button type="button" aria-label="Next award">&#8594;</button></div>
+    </header>
+    <ol class="deck" aria-label="Awards, swipe to see the next one">
+      {awards.map((a, i) => (
+        <li class={`c${i % 4}`} style={`--k:${i}`}>
+          <div class="vis">
+            {a.sheet && <figure class="letter">
+              <img class="lace" src="/img/lace-rect.svg" width="600" height="780" alt="" loading="lazy" draggable="false" />
+              <figcaption><strong>{a.sheet.big}</strong><span>{a.sheet.sub}</span><dl>{a.sheet.rows.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl></figcaption>
+              <img class="lily" src={`/img/${a.sheet.flower}.webp`} alt="" loading="lazy" draggable="false" />
+              <img class="seal" src="/img/seal-rose.webp" width="420" height="420" alt="" loading="lazy" draggable="false" />
+            </figure>}
+            {a.scene === 'story' && <figure class="book">
+              <div class="page"><i>A short story</i><strong lang="id">Harta yang Paling Berharga</strong><span>by Wilda Nurjannah</span></div>
+              <div class="page two"><p>&ldquo;As long as we don&rsquo;t give up, slowly but sure, we&rsquo;ll get there.&rdquo;</p></div>
+              <img src="/img/lily-hero-900.webp" width="900" height="639" alt="" loading="lazy" draggable="false" />
+            </figure>}
+            {a.scene === 'pii' && <div class="scan" role="img" aria-label="A sample form. As the scanner passes, OCR typos are corrected and private values are covered.">
+              <div class="doc">
+                <div class="head"><i></i><p>Scanned form</p></div>
+                {rows.map(([ocr, real, val, hide]) => <div class="r" data-hide={hide}><span data-ocr={ocr} data-real={real}>{ocr}</span><em>{val}</em></div>)}
+                <div class="beam"></div>
+              </div>
+              <p class="say">Move over the page to scan it</p>
+            </div>}
+            {a.scene === 'medal' && <svg class="medal" viewBox="0 0 300 360" aria-hidden="true">
+              <path d="M104 190 70 346l46-26 26 34 26-150zM196 190l34 156-46-26-26 34-26-150z" fill="#dcc8ee" /><path d="M118 200 96 318l22-12 24-100zM182 200l22 118-22-12-24-100z" fill="#c9b0e2" />
+              {Array.from({ length: 18 }, (_, n) => <ellipse cx="150" cy="38" rx="21" ry="30" fill={n % 2 ? '#f7d3d4' : '#f0b5c0'} transform={`rotate(${n * 20} 150 140)`} />)}
+              <circle cx="150" cy="140" r="82" fill="#fffaf0" /><circle cx="150" cy="140" r="72" fill="none" stroke="#d9b45e" stroke-width="1.6" stroke-dasharray="2 5" stroke-linecap="round" />
+              <text x="150" y="155" text-anchor="middle">{a.medal}</text>
+            </svg>}
+          </div>
+          <Case p={a} />
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+<style>
+  .aw { padding: clamp(40px, 5vw, 80px) 0 clamp(60px, 7vw, 110px); overflow: clip; }
+  header { display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; }
+  .ctl { display: flex; align-items: center; gap: 8px; font-weight: 600; } .ctl span { margin-right: 10px; }
+  .ctl button { width: 54px; height: 54px; border-radius: 50%; border: 1px solid #fff; background: rgb(255 255 255 / .6); color: var(--wine); font-size: 1.3rem; transition: background .3s, scale .3s; }
+  .ctl button:hover { background: #fff; scale: 1.06; }
+  .deck { display: grid; margin: 40px 5.5% 0 0; }
+  .deck > li { grid-area: 1/1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: clamp(24px, 4.5vw, 80px); align-items: center; padding: clamp(24px, 3.4vw, 54px); min-height: min(70svh, 620px); border-radius: 38px; border: 1px solid #fff; touch-action: pan-y; cursor: grab;
+    background: var(--paper) 0 0 / 300px, var(--bg); background-blend-mode: multiply; box-shadow: 0 30px 60px -34px rgb(116 57 74 / .5);
+    transform: translate(calc(var(--k) * 34px + var(--x, 0px)), calc(var(--k) * -17px)) rotate(calc(var(--k) * 1.6deg + var(--x, 0px) / 1px * .03deg)); z-index: calc(20 - var(--k)); will-change: transform; transition: transform .65s cubic-bezier(.25, 1.1, .4, 1), opacity .4s; }
+  .deck > li:global(.held) { transition: none; cursor: grabbing; user-select: none; }
+  .deck > li:global(.far) { opacity: 0; }
+  .c0 { --bg: linear-gradient(140deg, #fff9f3, #fde3e0); } .c1 { --bg: linear-gradient(140deg, #fbf7ff, #e3d6f3); } .c2 { --bg: linear-gradient(140deg, #fffdf2, #f8ebc2); } .c3 { --bg: linear-gradient(140deg, #fafdf3, #dde7c4); }
+  .vis { display: grid; place-items: center; }
+  .letter { position: relative; container-type: inline-size; width: min(100%, 372px); rotate: -4deg; }
+  .lace { width: 100%; height: auto; filter: drop-shadow(0 20px 20px rgb(140 78 94 / .28)); }
+  .letter figcaption { position: absolute; inset: 12% 15.4%; background: var(--paper) 0 0 / 260px, linear-gradient(160deg, #fdf3e3, #f6d0d2 70%, #e2d2ee); background-blend-mode: multiply; color: var(--wine); display: flex; flex-direction: column; justify-content: center; text-align: center; padding: 0 7%; font-size: max(13px, 4.4cqw); line-height: 1.35; }
+  .letter strong { font: 400 12.6cqw/.9 var(--display); letter-spacing: -.03em; margin-bottom: .2em; white-space: nowrap; }
+  .letter dl { margin-top: 18px; } .letter dl div { display: flex; justify-content: space-between; border-top: 1px solid rgb(116 57 74 / .28); padding: 5px 0; } .letter dd { font-weight: 700; }
+  .lily { position: absolute; width: 52%; height: auto; right: -17%; top: -9%; } .seal { position: absolute; width: 24%; height: auto; left: -4%; bottom: -3%; filter: drop-shadow(0 8px 8px rgb(140 78 94 / .3)); }
+
+  .book { position: relative; display: grid; grid-template-columns: 1fr 1fr; width: min(100%, 460px); container-type: inline-size; rotate: -3deg; filter: drop-shadow(0 24px 22px rgb(140 78 94 / .3)); }
+  .page { aspect-ratio: .7; background: linear-gradient(90deg, transparent 82%, rgb(116 57 74 / .16)), var(--paper) 0 0 / 260px, #fffaf2; background-blend-mode: multiply; border-radius: 6px 0 0 6px; padding: 9cqw 5cqw 5cqw; display: flex; flex-direction: column; gap: 3cqw; }
+  .page i { font: italic 400 max(15px, 4.4cqw)/1 var(--display); color: #a1566a; } .page strong { font: 400 8.2cqw/1.02 var(--display); letter-spacing: -.02em; color: var(--wine); } .page span { font-size: max(12px, 3.1cqw); font-weight: 600; }
+  .two { background: linear-gradient(270deg, transparent 82%, rgb(116 57 74 / .16)), var(--paper) 0 0 / 260px, #fffaf2; background-blend-mode: multiply; border-radius: 0 6px 6px 0; } .two p { font: italic 400 5.3cqw/1.2 var(--display); color: var(--wine); }
+  .book img { position: absolute; width: 62%; height: auto; right: -9%; bottom: -13%; rotate: 8deg; }
+
+  .scan { width: min(100%, 430px); }
+  .doc { position: relative; overflow: hidden; background: #fffdf9; border-radius: 14px; padding: 26px 28px 20px; rotate: -2deg; box-shadow: 0 24px 40px -20px rgb(116 57 74 / .45); cursor: crosshair; touch-action: pan-y; }
+  .head { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; } .head i { width: 46px; height: 56px; border-radius: 6px; background: radial-gradient(circle at 50% 36%, #d9b9c4 0 24%, transparent 25%), radial-gradient(ellipse at 50% 100%, #d9b9c4 0 42%, transparent 43%), #f6e6e6; }
+  .head p { font: italic 400 1.6rem/1 var(--display); color: var(--wine); }
+  .r { display: grid; grid-template-columns: 7.2rem 1fr; padding: 10px 0; border-top: 1px dashed rgb(116 57 74 / .22); }
+  .r span { font: 500 .95rem/1.5 var(--mono); color: #8b6a74; transition: color .3s; } .r em { position: relative; font-style: normal; font-weight: 600; justify-self: start; padding: 0 6px; }
+  .r em::after { content: ''; position: absolute; inset: 0; border-radius: 6px; background: linear-gradient(100deg, #a85d70, #c88aa8); scale: 0 1; transform-origin: 0; transition: scale .4s; }
+  .r:global(.read) span { color: var(--moss); } .r:global(.read)[data-hide='1'] em::after { scale: 1; }
+  .beam { position: absolute; left: 0; right: 0; top: 0; height: 90px; margin-top: -90px; border-bottom: 2px solid #b79ad6; background: linear-gradient(transparent, rgb(183 154 214 / .3)); box-shadow: 0 6px 22px rgb(183 154 214 / .55); pointer-events: none; will-change: transform; }
+  .say { text-align: center; margin-top: 18px; font-weight: 600; color: var(--moss); }
+  .medal { width: min(74%, 300px); height: auto; filter: drop-shadow(0 20px 20px rgb(140 78 94 / .25)); } .medal text { font: 400 40px var(--display); fill: var(--wine); }
+  @media (max-width: 860px) {
+    .deck { margin: 34px 14px 0 0; } .deck > li { grid-template-columns: minmax(0, 1fr); align-content: start; transform: translate(calc(var(--k) * 9px + var(--x, 0px)), calc(var(--k) * -11px)) rotate(calc(var(--k) * 1deg + var(--x, 0px) / 1px * .03deg)); padding: 30px 20px; }
+    .letter { width: min(88%, 300px); } .doc { padding: 20px 18px 14px; } .r { grid-template-columns: 6.2rem 1fr; } .r em { font-size: .95rem; } .medal { width: 58%; }
+  }
+</style>
+<script>import '../scripts/awards';</script>

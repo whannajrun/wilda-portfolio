@@ -1,0 +1,22 @@
+---
+import { profile } from '../data/portfolio';
+const links = [['Experience', '#experience'], ['Awards', '#awards'], ['Projects', '#projects'], ['Publications', '#publications'], ['Skills', '#skills'], ['Contact', '#contact']];
+---
+<a class="skip" href="#about">Skip to content</a>
+<nav class="nav" aria-label="Main">
+  <a class="home" href="#top" aria-label="Back to top">W</a>
+  <ul>{links.map(([t, h]) => <li class:list={{ opt: t !== 'Projects' && t !== 'Contact' }}><a href={h}>{t}</a></li>)}</ul>
+  <a class="cv" href={profile.resume} target="_blank">Resume</a>
+</nav>
+<style>
+  .skip { position: fixed; left: 12px; top: -60px; z-index: 100; background: var(--cream); color: var(--wine); padding: 10px 16px; }
+  .skip:focus { top: 12px; }
+  .nav { position: fixed; z-index: 60; top: 14px; left: 50%; translate: -50% 0; display: flex; align-items: center; gap: 6px; padding: 5px; border-radius: 99px; background: rgb(255 250 246 / .9); border: 1px solid #fff; color: var(--wine); font-weight: 600; font-size: .96rem; box-shadow: 0 10px 30px -12px rgb(116 57 74 / .4); }
+  ul { display: flex; }
+  li a, .cv { display: flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: 99px; text-decoration: none; white-space: nowrap; transition: background .2s; }
+  li a:hover { background: var(--blush); }
+  .home { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; background: linear-gradient(140deg, #d58d9c, #74394a); color: #fff8f4; font: italic 400 1.5rem/1 var(--display); text-decoration: none; }
+  .cv { background: var(--sage); }
+  .cv:hover { background: var(--blush); }
+  @media (max-width: 720px) { .opt { display: none; } }
+</style>

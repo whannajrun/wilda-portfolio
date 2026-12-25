@@ -1,0 +1,72 @@
+---
+// Gelembung sabun, kelopak, dan kilau yang melayang di seluruh halaman.
+// Klik gelembungnya untuk memecahkannya.
+---
+<canvas class="dust" aria-hidden="true"></canvas>
+<style>.dust { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; }</style>
+<script>
+  const cv = document.querySelector<HTMLCanvasElement>('.dust')!, c = cv.getContext('2d')!;
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const R = Math.random, small = innerWidth < 760;
+    let W = 0, H = 0, mx = -999, my = -999, sy = scrollY, last = 0, raf = 0;
+    const size = () => { const q = Math.min(devicePixelRatio, small ? 1.25 : 1.5); W = innerWidth; H = innerHeight; cv.width = W * q; cv.height = H * q; c.setTransform(q, 0, 0, q, 0, 0); };
+    size(); addEventListener('resize', size);
+
+    // gelembung digambar sekali, lalu dipakai ulang
+    const orb = document.createElement('canvas'); orb.width = orb.height = 240;
+    const o = orb.getContext('2d')!;
+    const disc = (f: CanvasGradient | string) => { o.fillStyle = f; o.beginPath(); o.arc(120, 120, 116, 0, 7); o.fill(); };
+    const rad = (x: number, y: number, r0: number, r1: number, st: [number, string][]) => { const g = o.createRadialGradient(x, y, r0, x, y, r1); st.forEach(([p, k]) => g.addColorStop(p, k)); return g; };
+    disc(rad(120, 120, 60, 116, [[0, 'rgba(255,255,255,.04)'], [.7, 'rgba(236,190,214,.16)'], [.86, 'rgba(176,206,236,.38)'], [.95, 'rgba(250,226,170,.5)'], [1, 'rgba(255,255,255,.85)']]));
+    disc(rad(196, 190, 4, 96, [[0, 'rgba(204,176,238,.5)'], [1, 'rgba(204,176,238,0)']]));
+    disc(rad(44, 170, 4, 70, [[0, 'rgba(180,226,220,.42)'], [1, 'rgba(180,226,220,0)']]));
+    disc(rad(78, 64, 2, 46, [[0, 'rgba(255,255,255,.95)'], [.35, 'rgba(255,255,255,.5)'], [1, 'rgba(255,255,255,0)']]));
+
+    const petal = new Path2D('M0-12C9-9 10 4 0 13C-10 4-9-9 0-12Z');
+    const star = new Path2D('M0-10C1-2 2-1 10 0C2 1 1 2 0 10C-1 2-2 1-10 0C-2-1-1-2 0-10Z');
+    type B = { x: number; y: number; r: number; v: number; p: number };
+    const bub = (b: Partial<B> = {}): B => Object.assign(b, { x: R() * W, y: b.y === undefined ? R() * H : H + 90, r: (small ? 12 : 16) + R() ** 2 * (small ? 34 : 62), v: .18 + R() * .4, p: R() * 9 }) as B;
+    const bubs = Array.from({ length: small ? 6 : 11 }, () => bub());
+    const tones = ['#eeb0bb', '#f6d2cf', '#dcc8ec', '#f8e6b8'];
+    const pets = Array.from({ length: small ? 7 : 14 }, (_, i) => ({ x: R() * W, y: R() * H, s: .55 + R() * .8, v: .35 + R() * .6, p: R() * 9, a: R() * 7, t: tones[i % 4] }));
+    const glints = Array.from({ length: small ? 12 : 26 }, () => ({ x: R() * W, y: R() * H, s: .25 + R() * .75, p: R() * 9 }));
+    const bits: { x: number; y: number; vx: number; vy: number; l: number; s: number }[] = [];
+    const puff = (x: number, y: number, n: number, f: number) => { for (let i = 0; i < n; i++) { const a = R() * 7, v = R() * f; bits.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, l: 1, s: .3 + R() * .7 }); } };
+
+    let trail = 0;
+    addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; trail += Math.hypot(e.clientX - mx, e.clientY - my); mx = e.clientX; my = e.clientY; if (trail > 46) { trail = 0; if (bits.length < 90) puff(mx, my, 1, .7); } }, { passive: true });
+    addEventListener('click', (e) => { for (const b of bubs) if (Math.hypot(b.x - e.clientX, b.y - e.clientY) < b.r) { puff(b.x, b.y, 22, 4.5); bub(b); return; } });
+
+    const loop = (t: number) => {
+      raf = document.hidden ? 0 : requestAnimationFrame(loop);
+      if (t - last < (small ? 32 : 14)) return;
+      const k = Math.min(3, (t - last) / 16.7), ds = Math.max(-80, Math.min(80, scrollY - sy)); last = t; sy = scrollY;
+      c.clearRect(0, 0, W, H);
+      for (const p of pets) {
+        p.y += p.v * k - ds * .12 * p.s; p.x += Math.sin(t / 1900 + p.p) * .5 * k; p.a += .008 * k;
+        if (p.y > H + 20) { p.y = -20; p.x = R() * W; } if (p.y < -30) p.y = H + 15;
+        c.save(); c.translate(p.x, p.y); c.rotate(p.a); c.scale(p.s * (.35 + .65 * Math.abs(Math.sin(t / 1300 + p.p))), p.s); c.globalAlpha = .75; c.fillStyle = p.t; c.fill(petal); c.restore();
+      }
+      for (const b of bubs) {
+        b.y -= b.v * k + ds * .22 * (b.r / 60); b.x += Math.sin(t / 2300 + b.p) * .35 * k;
+        const dx = b.x - mx, dy = b.y - my, d = Math.hypot(dx, dy); if (d < b.r + 70 && d) { b.x += dx / d * 1.4 * k; b.y += dy / d * 1.4 * k; }
+        if (b.y < -b.r - 20) bub(b); else if (b.y > H + 200) b.y = -b.r;
+        const w = 1 + Math.sin(t / 420 + b.p) * .025; c.globalAlpha = .95; c.drawImage(orb, b.x - b.r * w, b.y - b.r / w, b.r * 2 * w, b.r * 2 / w);
+      }
+      c.fillStyle = '#fff';
+      for (const g of glints) {
+        g.y -= ds * .07; if (g.y < -10) g.y += H + 20; if (g.y > H + 10) g.y -= H + 20;
+        const a = Math.sin(t / 900 + g.p); if (a <= 0) continue;
+        c.save(); c.translate(g.x, g.y); c.scale(g.s * a * 1.3, g.s * a * 1.3); c.globalAlpha = a; c.fill(star); c.restore();
+      }
+      for (let i = bits.length; i--;) {
+        const b = bits[i]; b.x += b.vx * k; b.y += b.vy * k; b.vy += .02 * k; b.l -= .022 * k; if (b.l <= 0) { bits.splice(i, 1); continue; }
+        c.save(); c.translate(b.x, b.y); c.scale(b.s * b.l, b.s * b.l); c.globalAlpha = b.l; c.fillStyle = i % 2 ? '#fff' : '#e9a9b8'; c.fill(star); c.restore();
+      }
+      c.globalAlpha = 1;
+    };
+    // di HP mulai belakangan, supaya halaman tampil dulu
+    setTimeout(() => { raf ||= requestAnimationFrame(loop); }, small ? 3500 : 0);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && !raf) raf = requestAnimationFrame(loop); });
+  }
+</script>

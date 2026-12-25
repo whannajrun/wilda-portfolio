@@ -1,0 +1,83 @@
+---
+// Penutup cerita: amplop dari halaman pembuka kembali, kali ini untuk surat balasan.
+import Pearls from './Pearls.astro';
+import { profile as p } from '../data/portfolio';
+const go = [['Experience', 'experience'], ['Awards', 'awards'], ['Projects', 'projects'], ['Publications', 'publications'], ['Skills', 'skills']];
+---
+<footer id="contact">
+  <div class="wrap grid">
+    <div class="info">
+      <h2 class="swash">Write to me</h2>
+      <a class="mail" href={`mailto:${p.email}`}>{p.email}</a>
+      <button class="btn" type="button" data-mail={p.email}>Copy email</button>
+      <div class="string"><Pearls n={46} sag={20} /></div>
+      <div class="cols">
+        <nav aria-label="Profiles"><h3>Find me</h3><ul>{p.links.map((l) => <li><a href={l.url} target="_blank" rel="noopener">{l.label}</a></li>)}<li><a href={p.resume} target="_blank">Resume (PDF)</a></li></ul></nav>
+        <nav aria-label="Sections"><h3>Look again</h3><ul>{go.map(([t, id]) => <li><a href={`#${id}`}>{t}</a></li>)}</ul></nav>
+      </div>
+    </div>
+    <form class="post" data-to={p.email}>
+      <div class="back"></div><div class="lid open"></div>
+      <img class="f a" src="/img/bloom-lilac.webp" width="900" height="718" alt="" loading="lazy" />
+      <img class="f b" src="/img/bloom-sage.webp" width="620" height="751" alt="" loading="lazy" />
+      <img class="f c" src="/img/bloom-blush.webp" width="900" height="883" alt="" loading="lazy" />
+      <img class="f d" src="/img/bloom-rose.webp" width="620" height="751" alt="" loading="lazy" />
+      <div class="sheet"><label for="note">Dear {p.first},</label><textarea id="note" rows="6" placeholder="Start typing, and the flowers will rise." maxlength="1500"></textarea></div>
+      <div class="pocket" aria-hidden="true"><i></i><b></b></div>
+      <div class="lid shut" aria-hidden="true"></div>
+      <button class="seal" type="submit" aria-label="Seal and send"><img src="/img/seal-rose.webp" width="420" height="420" alt="" loading="lazy" /></button>
+      <p class="hint" aria-live="polite">Press the seal to open it in your email app</p>
+    </form>
+  </div>
+  <p class="end">{p.first} {p.last}, {p.city}</p>
+</footer>
+<style>
+  footer { position: relative; padding: clamp(60px, 7vw, 110px) 0 0; overflow: clip; }
+  .grid { display: grid; grid-template-columns: 1fr minmax(0, 560px); gap: clamp(30px, 6vw, 110px); align-items: center; justify-content: space-between; }
+  .swash { font-size: clamp(3.6rem, 7.6vw, 8rem); }
+  .mail { display: block; color: var(--wine); font: 400 clamp(1.4rem, 2.5vw, 2.5rem)/1.15 var(--display); letter-spacing: -.01em; overflow-wrap: anywhere; margin-bottom: 16px; }
+  .string { width: min(100%, 27rem); margin: 34px 0 26px; }
+  .cols { display: flex; gap: clamp(36px, 6vw, 100px); } h3 { font: italic 400 1.5rem/1 var(--display); color: #a1566a; margin-bottom: 8px; }
+  li a { display: block; padding: 5px 0; font-weight: 600; text-decoration: none; } li a:hover { text-decoration: underline; }
+
+  .post { --e: 34cqw; position: relative; container-type: inline-size; padding-bottom: 46px; }
+  .post > * { --w: 100cqw; --h: 62cqw; }
+  .back, .pocket, .lid { position: absolute; left: 0; width: var(--w); bottom: 46px; height: var(--h); }
+  .back { background: var(--paper), #b06d7c; background-blend-mode: multiply; border-radius: 6px; }
+  .lid { height: calc(var(--h) * .64); clip-path: polygon(0 0, 100% 0, 54% 96%, 50% 100%, 46% 96%); bottom: calc(46px + var(--h) * .36); transition: transform .5s ease-in, visibility 0s .5s; }
+  .open { transform-origin: 50% 0; transform: rotateX(180deg); background: repeating-linear-gradient(90deg, rgb(255 255 255 / .75) 0 2.6%, transparent 2.6% 6.4%), repeating-linear-gradient(0deg, rgb(255 255 255 / .6) 0 5%, transparent 5% 12%), linear-gradient(100deg, #cbd8a8, #dfe6c2); }
+  .shut { z-index: 5; transform-origin: 50% 0; transform: scaleY(0); visibility: hidden; background: var(--paper) 0 0 / 260px, linear-gradient(#edbcc0, #f8d6d3); background-blend-mode: multiply; }
+  .f { position: absolute; z-index: 1; height: auto; transition: transform .9s cubic-bezier(.3, 1.3, .5, 1), opacity .4s; transform-origin: 50% 100%; }
+  .a { width: 46cqw; right: -5cqw; bottom: calc(46px + 44cqw); transform: translateY(calc(16% - var(--g, 0) * 34%)) rotate(calc(var(--g, 0) * 8deg)); } .b { width: 28cqw; left: -5cqw; bottom: calc(46px + 46cqw); transform: translateY(calc(16% - var(--g, 0) * 46%)) rotate(calc(-14deg - var(--g, 0) * 8deg)); }
+  .c { width: 38cqw; left: -4cqw; bottom: calc(46px + 38cqw); transform: translateY(calc(20% - var(--g, 0) * 22%)) rotate(calc(-6deg - var(--g, 0) * 6deg)); } .d { width: 25cqw; right: 1cqw; bottom: calc(46px + 60cqw); transform: translateY(calc(34% - var(--g, 0) * 52%)) rotate(calc(16deg + var(--g, 0) * 6deg)); }
+  .sheet { position: relative; z-index: 2; width: 78cqw; margin: 0 auto calc(var(--h) * .52); padding: 6cqw 6cqw 14cqw; border-radius: 5px; background: var(--paper) 0 0 / 300px, #fffcf6; background-blend-mode: multiply; box-shadow: 0 16px 34px -14px rgb(116 57 74 / .5); transform-origin: 50% 100%; transition: transform .8s cubic-bezier(.5, 0, .3, 1); }
+  .sheet:focus-within { box-shadow: 0 0 0 2px var(--rose), 0 16px 34px -14px rgb(116 57 74 / .5); }
+  label { font: italic 400 2rem/1.1 var(--display); color: var(--wine); display: block; margin-bottom: 4px; }
+  textarea { display: block; width: 100%; border: 0; outline: 0; resize: none; color: var(--ink); font: 500 1.08rem/38px var(--body); padding: 0; background: repeating-linear-gradient(transparent 0 37px, rgb(116 57 74 / .25) 37px 38px) local; } textarea::placeholder { color: #80606a; opacity: 1; }
+  .pocket { z-index: 3; pointer-events: none; filter: drop-shadow(0 26px 26px rgb(140 78 94 / .34)); }
+  .pocket i, .pocket b { position: absolute; inset: 0; background: var(--paper) 0 0 / 260px, linear-gradient(100deg, #f0c3c4, #e2a7ae 50%, #efc0c3); background-blend-mode: multiply; border-radius: 0 0 6px 6px; }
+  .pocket i { clip-path: polygon(0 0, 53% 56%, 47% 56%, 100% 0, 100% 100%, 0 100%); } .pocket b { background: var(--paper) 0 0 / 260px, linear-gradient(#f6d0ce, #e9b2b7); background-blend-mode: multiply; clip-path: polygon(0 100%, 46% 53%, 50% 51%, 54% 53%, 100% 100%); }
+  .seal { position: absolute; z-index: 6; left: 50%; bottom: calc(46px + var(--h) * .5); width: 23cqw; padding: 0; border: 0; border-radius: 50%; background: none; translate: -50% 50%; filter: drop-shadow(0 8px 8px rgb(116 57 74 / .4)); transition: scale .35s cubic-bezier(.3, 1.6, .5, 1); } .seal:hover { scale: 1.08; } .seal img { width: 100%; height: auto; }
+  .hint { position: absolute; bottom: 0; left: 0; right: 0; text-align: center; font-weight: 600; }
+  /* dikirim: surat masuk, tutup menutup, segel ditekan */
+  .post:global(.sent) .sheet { transform: translateY(27cqw) scale(.94, .5); } .post:global(.sent) .f { opacity: 0; transform: translateY(70%); }
+  .post:global(.sent) .open { transform: rotateX(180deg) scaleY(0); visibility: hidden; transition: transform .35s .7s ease-in, visibility 0s 1.05s; } .post:global(.sent) .shut { transform: none; visibility: visible; transition: transform .4s 1.05s ease-out, visibility 0s 1.05s; }
+  .post:global(.sent) .seal { animation: press .5s 1.4s both; } @keyframes press { from { scale: 1.5; } 60% { scale: .9; } to { scale: 1; } }
+
+  .end { position: relative; margin-top: clamp(40px, 5vw, 70px); padding: 74px var(--pad) 26px; text-align: center; font-weight: 600; background: linear-gradient(rgb(255 252 247 / .75) 0 0) 0 56px no-repeat; }
+  .end::before { content: ''; position: absolute; left: -66px; right: -66px; top: 0; height: 62px; border: solid transparent; border-width: 62px 0 0; border-image: url('/img/lace-frame.webp') 66 / 62px 62px 0 round; }
+  @media (max-width: 1000px) { .grid { grid-template-columns: minmax(0, 560px); justify-content: center; gap: 90px; } } @media (max-width: 640px) { .swash { font-size: 19vw; } .sheet { width: 82cqw; } }
+</style>
+<script>
+  const post = document.querySelector<HTMLFormElement>('.post')!, text = post.querySelector('textarea')!, hint = post.querySelector('.hint')!;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  text.addEventListener('input', () => post.style.setProperty('--g', String(Math.min(1, text.value.length / 90))));
+  post.addEventListener('submit', (e) => {
+    e.preventDefault(); if (post.classList.contains('sent')) return;
+    post.classList.add('sent'); hint.textContent = 'Sealed. Opening your email app';
+    setTimeout(() => { location.href = `mailto:${post.dataset.to}?subject=${encodeURIComponent('A letter from your portfolio')}&body=${encodeURIComponent(`Dear Wilda,\n\n${text.value}`)}`; }, calm ? 0 : 2000);
+    setTimeout(() => { post.classList.remove('sent'); hint.textContent = 'Press the seal to open it in your email app'; }, 6000);
+  });
+  const b = document.querySelector<HTMLButtonElement>('[data-mail]')!;
+  b.addEventListener('click', async () => { try { await navigator.clipboard.writeText(b.dataset.mail!); b.textContent = 'Copied'; } catch { b.textContent = 'Select it above'; } setTimeout(() => (b.textContent = 'Copy email'), 1800); });
+</script>

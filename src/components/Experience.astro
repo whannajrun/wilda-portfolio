@@ -1,0 +1,121 @@
+---
+// Digulir ke bawah seperti biasa; untaian mutiara meliuk turun dari satu gelembung ke gelembung berikutnya, sama di semua ukuran layar. Animasinya ada di src/scripts/journey.ts.
+import { experience } from '../data/portfolio';
+// Sebanyak ini yang tampil penuh; sisanya otomatis menjadi gelembung kecil yang bisa dibuka satu per satu.
+const SHOW = 2;
+const jobs = experience.map((x, i) => ({ x, i })), main = jobs.slice(0, SHOW), more = jobs.slice(SHOW);
+const hint: Record<string, string> = { routes: 'Touch the bubble to send a message through', containers: 'Touch the bubble to drop a container', assets: 'Touch the bubble to scatter the 10,000 dots', lecture: 'Touch the bubble to add data, the model learns again' };
+const label: Record<string, string> = {
+  routes: 'Messages travelling from port terminals through IBM ACE to a REST API and an Oracle database',
+  containers: 'Pastel containers falling into sorted stacks above the sea',
+  lecture: 'Two groups of data points and a small model that learns, live, where the line between them should be',
+  assets: '10,000 dots gathering into a ring that is 80 percent filled',
+};
+---
+<section class="exp" id="experience">
+  <div class="wrap"><h2 class="swash">Experience</h2></div>
+  <div class="trip">
+    <div class="track">
+      <svg class="vine" aria-hidden="true"><defs><radialGradient id="bead" cx=".36" cy=".3" r=".75"><stop offset="0" stop-color="#fff" /><stop offset=".38" stop-color="#fff6f1" /><stop offset=".72" stop-color="#eed3d6" /><stop offset="1" stop-color="#c79aa9" /></radialGradient></defs><path class="stem" /><g class="beads"></g></svg>
+      {main.map(({ x, i }) => (
+        <article class={`stop s${i % 4}`}>
+          <figure>
+            <div class="orb"><canvas data-scene={x.scene} role="img" data-tools={x.tools.join('|')} aria-label={label[x.scene] ?? `Tools floating in a bubble: ${x.tools.join(', ')}`}></canvas></div>
+            <figcaption>{hint[x.scene] ?? 'Touch the bubble to stir the tools'}</figcaption>
+          </figure>
+          <div class="card">
+            <header><h3>{x.tab}</h3><p class="role">{x.role}</p></header>
+            <dl class="meta"><div><dt>When</dt><dd>{x.period}</dd></div><div><dt>Where</dt><dd>{x.company.match(/\((PT .+)\)/)?.[1] ?? x.company}</dd></div></dl>
+            <dl class="did">{x.points.map((t, n) => <div><dt>{x.leads?.[n]}</dt><dd>{t}</dd></div>)}</dl>
+            <ul class="tools" aria-label="Tools">{x.tools.map((t) => <li>{t}</li>)}</ul>
+          </div>
+        </article>
+      ))}
+      {more.length > 0 && <div class="more">
+        <h3 class="swash2">Earlier</h3><p>Pick a bubble to open its story</p>
+        <ul>{more.map(({ x, i }) => <li><button type="button" class={`mini s${i % 4}`} aria-expanded="false" aria-controls={`job-${i}`}>
+          <span class="orb"><canvas data-scene={x.scene} data-mini data-tools={x.tools.join('|')} aria-hidden="true"></canvas></span><b>{x.tab}</b><em>{x.role}</em><small>{x.period.match(/\d{4}/)?.[0]}</small>
+        </button></li>)}</ul>
+      </div>}
+      <img class="fl a" src="/img/bloom-rose.webp" width="620" height="751" alt="" loading="lazy" />
+      <img class="fl b" src="/img/bloom-lilac.webp" width="900" height="718" alt="" loading="lazy" />
+      <img class="fl c" src="/img/bloom-blush.webp" width="900" height="883" alt="" loading="lazy" />
+      <div class="guide" aria-hidden="true"><i></i><i></i></div>
+    </div>
+    <div class="opened">
+      {more.map(({ x, i }) => (
+        <article class={`stop s${i % 4}`} id={`job-${i}`} tabindex="-1" hidden>
+          <figure>
+            <div class="orb"><canvas data-scene={x.scene} role="img" data-tools={x.tools.join('|')} aria-label={label[x.scene] ?? `Tools floating in a bubble: ${x.tools.join(', ')}`}></canvas></div>
+            <figcaption>{hint[x.scene] ?? 'Touch the bubble to stir the tools'}</figcaption>
+          </figure>
+          <div class="card">
+            <header><h3>{x.tab}</h3><p class="role">{x.role}</p></header>
+            <dl class="meta"><div><dt>When</dt><dd>{x.period}</dd></div><div><dt>Where</dt><dd>{x.company.match(/\((PT .+)\)/)?.[1] ?? x.company}</dd></div></dl>
+            <dl class="did">{x.points.map((t, n) => <div><dt>{x.leads?.[n]}</dt><dd>{t}</dd></div>)}</dl>
+            <ul class="tools" aria-label="Tools">{x.tools.map((t) => <li>{t}</li>)}</ul>
+            <button type="button" class="btn shut">Close</button>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+<style>
+  .exp { padding-top: clamp(30px, 4vw, 60px); }
+  .swash { font-size: clamp(4.2rem, 12vw, 12rem); position: relative; }
+  .trip { position: relative; }
+  .track { position: relative; overflow-x: clip; }
+  .stop { display: grid; grid-template-columns: 1fr 1.1fr; align-items: center; gap: clamp(50px, 7vw, 120px); padding: clamp(50px, 9svh, 100px) var(--pad); }
+  .track .stop:nth-of-type(even) { grid-template-columns: 1.1fr 1fr; } .track .stop:nth-of-type(even) figure { order: 2; }
+  /* gelembung ikut menemani selama kartunya dibaca */
+  figure { --d: -1; position: sticky; top: max(84px, calc(50svh - var(--o) / 2 - 24px)); align-self: start; justify-self: center; --o: min(39vw, 64svh, 620px); transform: translateX(calc((1 - var(--in, 1)) * var(--d) * 16vw)) scale(calc(.72 + var(--in, 1) * .28)); }
+  .track .stop:nth-of-type(even) figure { --d: 1; }
+  .orb { position: relative; width: var(--o); aspect-ratio: 1; border-radius: 50%; overflow: hidden; animation: bob 7s ease-in-out infinite alternate; cursor: pointer;
+    box-shadow: 0 0 90px rgb(255 255 255 / .95), 0 40px 80px -30px rgb(180 130 170 / .45); }
+  @keyframes bob { from { translate: 0 -8px; rotate: -1deg; } to { translate: 0 10px; rotate: 1deg; } }
+  .orb::before { content: ''; position: absolute; inset: 0; background: linear-gradient(170deg, var(--a), var(--b) 60%, var(--c)); }
+  .orb::after { content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: 50%; background:
+      radial-gradient(26% 15% at 28% 17%, rgb(255 255 255 / .95), transparent),
+      radial-gradient(12% 7% at 76% 84%, rgb(255 255 255 / .8), transparent),
+      radial-gradient(circle, transparent 57%, rgb(255 255 255 / .3) 63%, rgb(230 190 226 / .5) 66%, rgb(182 214 238 / .55) 68%, rgb(255 240 200 / .85) 70%); }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .s0 { --a: #d5e6f0; --b: #fbeeee; --c: #e6d8f0; } .s1 { --a: #fce3dc; --b: #fdf4e2; --c: #c9e0e8; } .s2 { --a: #e9def4; --b: #fdf1ee; --c: #e2e9c8; } .s3 { --a: #fbf0cd; --b: #fdf3ee; --c: #f4d3d8; }
+  figcaption { text-align: center; margin-top: 18px; color: var(--moss); font-weight: 600; font-size: .98rem; }
+  .card { position: relative; z-index: 1; width: min(100%, 44rem); justify-self: center; padding: clamp(24px, 3vw, 46px); transform: translateY(calc((1 - var(--in, 1)) * 60px)); border-radius: 10px; rotate: .6deg; background: var(--paper) 0 0 / 300px, linear-gradient(130deg, #fffdf8 45%, var(--t)); background-blend-mode: multiply; box-shadow: 0 34px 60px -34px rgb(116 57 74 / .6); }
+  .s0 { --t: #dbe9f1; } .s1 { --t: #fbe0d8; } .s2 { --t: #e6daf3; } .s3 { --t: #faedc4; }
+  h3 { font: 400 clamp(2.2rem, 3.5vw, 3.4rem)/1 var(--display); letter-spacing: -.025em; color: var(--wine); }
+  .role { font: italic 400 clamp(1.3rem, 1.8vw, 1.7rem)/1.15 var(--display); color: #a1566a; margin-top: 6px; }
+  .meta { display: grid; grid-template-columns: auto 1fr; gap: 0 28px; margin: 20px 0 0; padding: 14px 0; border-block: 1px solid rgb(116 57 74 / .28); }
+  .meta dd { font-weight: 600; line-height: 1.35; } dt { font: italic 400 1.14rem/1.3 var(--display); color: #a1566a; }
+  .did div { display: grid; grid-template-columns: 8rem 1fr; gap: 0 18px; padding: 15px 0; border-bottom: 1px solid rgb(116 57 74 / .15); } .did dt { font: 700 1.03rem/1.6 var(--body); color: var(--wine); } .did dd { line-height: 1.6; font-size: 1.06rem; }
+  .tools { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 20px; } .tools li { padding: 4px 13px; border-radius: 99px; background: rgb(255 255 255 / .7); border: 1px solid rgb(116 57 74 / .2); font-size: .93rem; font-weight: 600; color: var(--wine); }
+  .vine { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: -1; max-width: none; pointer-events: none; }
+  .stem { fill: none; stroke: #d9b3ba; stroke-width: 1.4; }
+  .fl { position: absolute; height: auto; transform: scale(0); transform-origin: 40% 60%; filter: drop-shadow(0 10px 14px rgb(116 57 74 / .16)); pointer-events: none; }
+  .a { width: 130px; } .b { width: 210px; } .c { width: 190px; }
+  .guide { position: absolute; left: 0; top: 0; width: 92px; aspect-ratio: 520 / 287; perspective: 500px; pointer-events: none; }
+  .guide i { position: absolute; inset: 0; background: url('/img/butterfly-lily.webp') center / 100% 100%; animation: flap .3s ease-in-out infinite alternate; }
+  .guide i:first-child { clip-path: inset(0 50% 0 0); --f: 64deg; } .guide i:last-child { clip-path: inset(0 0 0 50%); --f: -64deg; }
+  @keyframes flap { from { transform: rotateY(0); } to { transform: rotateY(var(--f)); } }
+  .more { position: relative; padding: clamp(20px, 5svh, 60px) var(--pad) 30px; text-align: center; }
+  .swash2 { font: italic 400 clamp(2.4rem, 4vw, 3.8rem)/1 var(--display); letter-spacing: -.02em; color: var(--wine); } .more p { margin-top: 8px; font-weight: 600; color: var(--moss); }
+  .more ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 34px clamp(24px, 6vw, 100px); margin-top: 34px; }
+  .mini { position: relative; z-index: 1; --o: clamp(130px, 15vw, 210px); display: grid; justify-items: center; width: clamp(140px, 19vw, 260px); padding: 0; border: 0; background: none; color: var(--wine); font: inherit; cursor: pointer; }
+  .mini .orb { display: block; margin-bottom: 20px; box-shadow: 0 0 40px rgb(255 255 255 / .9), 0 20px 40px -18px rgb(180 130 170 / .6); transition: scale .6s cubic-bezier(.3, 1.6, .5, 1), box-shadow .4s; }
+  .mini:hover .orb { scale: 1.07; } .mini[aria-expanded='true'] .orb { scale: 1.07; box-shadow: 0 0 0 5px #fffaf5, 0 0 0 7px #b9707f, 0 20px 40px -18px rgb(180 130 170 / .6); }
+  .mini:focus-visible { outline: 3px solid var(--wine); outline-offset: 8px; border-radius: 20px; }
+  .mini b { font: 400 1.6rem/1.1 var(--display); } .mini em { font: italic 400 1.12rem/1.25 var(--display); color: #a1566a; margin-top: 4px; } .mini small { font-size: .95rem; font-weight: 600; margin-top: 4px; }
+  .stop[hidden] { display: none; } .stop:focus { outline: none; } .shut { margin-top: 24px; }
+  .opened { overflow-x: clip; } .opened figure { animation: grow .9s cubic-bezier(.25, 1.3, .5, 1) both; } .opened .card { animation: rise .8s .12s cubic-bezier(.2, .8, .3, 1) both; }
+  @keyframes grow { from { transform: scale(.3); opacity: 0; } } @keyframes rise { from { transform: translateY(60px); opacity: 0; } }
+  @media (max-width: 1150px) { .did div { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 860px) {
+    .stop, .track .stop:nth-of-type(even) { grid-template-columns: minmax(0, 1fr); gap: 26px; padding-block: 44px; }
+    .track .stop:nth-of-type(even) figure { order: 0; } figure { position: relative; top: 0; --o: min(76vw, 420px, 78svh); }
+    .card { rotate: 0deg; padding: 26px 22px; } .meta { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+    .a { width: 84px; } .b { width: 128px; } .c { width: 118px; } .guide { width: 70px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .guide { display: none; } .opened figure, .opened .card { animation: none; } }
+</style>
+<script>import '../scripts/journey';</script>

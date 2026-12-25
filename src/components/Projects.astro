@@ -1,0 +1,116 @@
+---
+// Satu proyek satu halaman, digeser ke samping. Skripnya di src/scripts/projects.ts.
+import Case from './Case.astro';
+import { projects as p } from '../data/portfolio';
+const steps = ['User profile', 'Unique hardware ID', 'Database', 'Real-time authentication'];
+const names = ['Helomet V2', 'RFID system', 'Evolvia', 'IndQNER'];
+---
+<section class="pj" id="projects">
+  <div class="wrap top"><h2 class="swash">Projects</h2>
+    <nav aria-label="Projects">{names.map((n) => <button type="button">{n}</button>)}</nav>
+  </div>
+  <div class="rail" tabindex="0" role="region" aria-label="Projects, scroll sideways">
+    <article class="p0">
+      <div class="demo">
+        <svg class="site" viewBox="0 0 420 430" role="img" aria-label="A worker whose helmet, vest, and gloves are detected and boxed">
+          <ellipse cx="210" cy="404" rx="120" ry="13" fill="#b79ad6" opacity=".25" />
+          <g class="man">
+            <path d="M172 268h76l8 128h-34l-12-86-12 86h-34z" fill="#8fa3bd" /><path d="M158 394h46v12h-54q0-10 8-12zM216 394h46q8 2 8 12h-54z" fill="#6d4b57" />
+            <path d="M160 176q50-22 100 0l6 104H154z" fill="#dbe7ef" />
+            <path d="M162 178q-34 14-46 96l20 6q14-52 34-70zM258 178q34 14 46 96l-20 6q-14-52-34-70z" fill="#dbe7ef" />
+            <circle cx="125" cy="286" r="14" fill="#eec0a6" /><circle cx="295" cy="286" r="14" fill="#eec0a6" />
+            <path d="M196 150h28v26q-14 10-28 0z" fill="#e5b196" />
+            <path d="M166 108q0-52 44-52t44 52q6 40-8 66H174q-14-26-8-66z" fill="#7a4a55" /><ellipse cx="210" cy="118" rx="36" ry="42" fill="#f3cbb3" />
+            <path d="M176 104q14-30 36-30 24 0 33 30-34-4-44-16-6 14-25 16z" fill="#7a4a55" />
+            <circle cx="197" cy="122" r="3.4" fill="#5b333e" /><circle cx="224" cy="122" r="3.4" fill="#5b333e" /><path d="M202 139q8 7 17 0" fill="none" stroke="#a85d70" stroke-width="2.6" stroke-linecap="round" />
+            <g data-gear="vest"><path d="M166 178l28-9 16 34 16-34 28 9 8 92H158z" fill="#f4d77f" /><path d="M160 226h100M158 248h104" stroke="#fff" stroke-width="8" /></g>
+            <g data-gear="helmet"><path d="M164 98q2-52 46-52t46 52z" fill="#f0a3b3" /><path d="M200 46h20v50h-20z" fill="#f8c9d1" /><rect x="154" y="94" width="112" height="11" rx="5.5" fill="#d98a9b" /></g>
+            <g data-gear="gloves"><path d="M110 272h30v20q-15 18-30 0zM280 272h30v20q-15 18-30 0z" fill="#a9c08a" /></g>
+          </g>
+          <g data-box="helmet"><rect x="146" y="36" width="128" height="78" rx="10" /><text x="150" y="29">helmet</text></g>
+          <g data-box="vest"><rect x="148" y="162" width="124" height="116" rx="10" /><text x="278" y="180">vest</text></g>
+          <g data-box="gloves"><rect x="102" y="264" width="46" height="44" rx="10" /><rect x="272" y="264" width="46" height="44" rx="10" /><text x="324" y="292">gloves</text></g>
+        </svg>
+        <div class="gear">{['helmet', 'vest', 'gloves'].map((g) => <button type="button" aria-pressed="true" data-wear={g}>{g}</button>)}</div>
+        <p class="note" aria-live="polite">Everything detected. Try taking something off.</p>
+      </div>
+      <Case p={p.helomet} />
+    </article>
+    <article class="p1">
+      <div class="demo tap">
+        <button type="button" class="tag"><b>W</b><span>Tap the tag</span></button>
+        <div class="reader" aria-hidden="true"><i></i><i></i><i></i></div>
+        <ol>{steps.map((s, i) => <li style={`--i:${i}`}>{s}</li>)}</ol>
+      </div>
+      <Case p={p.rfid} />
+    </article>
+    <article class="p3">
+      <div class="demo evo">
+        <svg viewBox="-3.1 -2.95 7.2 5.4" role="img" aria-label="104 survey answers in four groups, and a marker for yours"><g class="dots"></g><g class="me"><circle r=".19" /><circle r=".34" /></g></svg>
+        <p class="note res" aria-live="polite"></p>
+        <div class="ask">
+          <label><span>Hours of sleep <output></output></span><input type="range" name="hours" min="2" max="10" value="7" /></label>
+          <label><span>Tired in the day, 1 to 5 <output></output></span><input type="range" name="tired" min="1" max="5" value="2" /></label>
+          <div>{[['enough', 'Enough sleep', true], ['reach', 'Phone within reach', false], ['phone', 'Phone before bed', true], ['breakfast', 'Breakfast', false]].map(([k, t, v]) => <button type="button" data-ask={k} aria-pressed={v ? 'true' : 'false'}>{t}</button>)}</div>
+        </div>
+      </div>
+      <Case p={p.evolvia} />
+    </article>
+    <article class="p2">
+      <div class="demo ner">
+        <p class="how">Pick a label, then tap the words it belongs to.</p>
+        <div class="labels">{[['PER', 'Person'], ['LOC', 'Place'], ['O', 'Not an entity']].map(([k, t], i) => <button type="button" data-label={k} aria-pressed={i === 1 ? 'true' : 'false'}>{t}</button>)}</div>
+        <p class="sent" lang="id">{[['Musa', 'B-PER'], ['naik', 'O'], ['ke', 'O'], ['Gunung', 'B-LOC'], ['Sinai', 'I-LOC']].map(([w, a]) => <button type="button" data-want={a}><b>{w}</b><small>?</small></button>)}</p>
+        <p class="en">&ldquo;Musa climbed Mount Sinai&rdquo;, a made-up example with simplified labels</p>
+        <p class="note got" aria-live="polite"></p>
+        <dl><div><dd>3,117</dd><dt>sentences</dt></div><div><dd>62,027</dd><dt>tokens</dt></div><div><dd>20</dd><dt>entity categories</dt></div></dl>
+      </div>
+      <Case p={p.indqner} />
+    </article>
+  </div>
+</section>
+<style>
+  .pj { padding: clamp(30px, 4vw, 60px) 0 clamp(60px, 7vw, 110px); }
+  .swash { font-size: clamp(4.2rem, 11vw, 11.5rem); }
+  .top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px 30px; }
+  nav { display: flex; gap: 4px; padding: 5px; border-radius: 99px; background: rgb(255 255 255 / .55); border: 1px solid #fff; }
+  nav button { border: 0; background: none; border-radius: 99px; min-height: 44px; padding: 0 20px; font-weight: 600; color: var(--wine); white-space: nowrap; transition: background .4s; }
+  nav button:global(.on) { background: linear-gradient(100deg, #f4c5cb, #dfd1ec); }
+  .rail { --w: min(1180px, 84vw); display: flex; gap: 2.4vw; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 26px calc((100vw - var(--w)) / 2) 50px; }
+  .rail::-webkit-scrollbar { display: none; }
+  article { flex: 0 0 var(--w); scroll-snap-align: center; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: clamp(26px, 4.6vw, 80px); align-items: center; padding: clamp(24px, 3.6vw, 58px); border-radius: 38px; border: 1px solid rgb(255 255 255 / .95); box-shadow: 0 30px 60px -38px rgb(116 57 74 / .5); scale: calc(1 - var(--d, 0) * .07); }
+  .p3 { background: linear-gradient(150deg, rgb(250 218 217 / .95), rgb(255 252 249 / .8) 60%); } .p0 { background: linear-gradient(150deg, rgb(230 219 243 / .95), rgb(255 252 249 / .8) 60%); } .p1 { background: linear-gradient(150deg, rgb(222 232 200 / .95), rgb(255 252 249 / .8) 60%); } .p2 { background: linear-gradient(150deg, rgb(253 239 205 / .95), rgb(255 252 249 / .8) 60%); }
+  .demo { position: relative; }
+  .site { width: min(100%, 420px); height: auto; margin-inline: auto; overflow: visible; }
+  .man { animation: idle 4s ease-in-out infinite alternate; transform-origin: 50% 95%; } @keyframes idle { from { rotate: -1.2deg; } to { rotate: 1.2deg; } }
+  [data-gear] { transition: translate .5s cubic-bezier(.3, 1.5, .5, 1), opacity .3s; } [data-gear]:global(.off) { translate: 0 -46px; opacity: 0; }
+  [data-box] rect { fill: rgb(255 255 255 / .12); stroke: #74394a; stroke-width: 2; } [data-box] text { font: 500 15px var(--mono); fill: #74394a; }
+  [data-box]:global(.off) rect { stroke: #c4506d; stroke-dasharray: 6 6; } [data-box]:global(.off) text { fill: #b03a5a; }
+  .gear { display: flex; justify-content: center; gap: 8px; margin-top: 14px; }
+  .gear button { min-height: 44px; padding: 0 18px; border-radius: 99px; border: 1px solid rgb(116 57 74 / .3); background: rgb(255 255 255 / .5); color: var(--wine); font-weight: 600; transition: background .3s; } .gear button::first-letter { text-transform: uppercase; }
+  .gear [aria-pressed='true'] { background: linear-gradient(100deg, #f4c5cb, #dfd1ec); border-color: #fff; }
+  .note { text-align: center; margin-top: 12px; font-weight: 600; color: var(--moss); }
+  .tap { height: clamp(350px, 32vw, 470px); }
+  .tag { position: absolute; z-index: 1; left: 0; top: 6%; width: 46%; max-width: 210px; aspect-ratio: .72; border: 0; border-radius: 22px; background: var(--paper) 0 0 / 240px, linear-gradient(150deg, #f8d9d6, #e3a9b4); background-blend-mode: multiply; color: var(--wine); display: flex; flex-direction: column; justify-content: space-between; align-items: center; padding: 22px 10px; rotate: -8deg; box-shadow: 0 24px 30px -14px rgb(140 78 94 / .45); transition: translate .6s cubic-bezier(.3, 1.3, .5, 1), rotate .6s; }
+  .tag::before { content: ''; width: 44px; height: 10px; border-radius: 9px; background: #fff; } .tag b { font: 400 6.4rem/.8 var(--script); } .tag span { font-weight: 600; }
+  .reader { position: absolute; right: 2%; top: 0; width: 46%; max-width: 230px; aspect-ratio: 1; display: grid; place-items: center; }
+  .reader i { grid-area: 1/1; border: 1.5px solid var(--moss); border-radius: 50%; width: 34%; height: 34%; } .reader i:nth-child(2) { width: 64%; height: 64%; opacity: .6; } .reader i:nth-child(3) { width: 94%; height: 94%; opacity: .3; }
+  .tap ol { position: absolute; right: 0; bottom: 0; width: 52%; } .tap li { padding: 7px 0; border-top: 1px solid rgb(116 57 74 / .28); font-weight: 600; transition: background .3s, padding .3s; }
+  .tap:global(.go) .tag { translate: 95% -8%; rotate: 4deg; } .tap:global(.go) .reader i { animation: ping .7s .35s ease-out both; } @keyframes ping { from { scale: .5; } 60% { scale: 1.12; opacity: 1; } }
+  .tap:global(.ok) li { background: linear-gradient(90deg, #f4c5cb, transparent); padding-left: 10px; transition-delay: calc(var(--i) * .22s); }
+  .how { font-weight: 600; margin-bottom: 14px; }
+  .labels { display: flex; flex-wrap: wrap; gap: 8px; } .labels button { min-height: 44px; padding: 0 18px; border-radius: 99px; border: 1px solid rgb(116 57 74 / .3); background: rgb(255 255 255 / .55); color: var(--wine); font-weight: 600; }
+  .labels [aria-pressed='true'] { box-shadow: 0 0 0 2px var(--wine); } [data-label='PER'] { background: #f7c9d0 !important; } [data-label='LOC'] { background: #d9e4b9 !important; }
+  .sent { display: flex; flex-wrap: wrap; gap: 8px; margin: 26px 0 10px; } .sent button { border: 0; border-radius: 14px; padding: 8px 11px 9px; background: rgb(255 255 255 / .75); color: var(--ink); transition: background .3s, translate .3s; text-align: left; } .sent button:hover { translate: 0 -3px; }
+  .sent b { display: block; font: 400 clamp(1.3rem, 1.75vw, 1.8rem)/1.2 var(--display); } .sent small { font: 500 .85rem/1.2 var(--mono); }
+  .sent button:global([data-tag$='PER']) { background: #f7c9d0; } .sent button:global([data-tag$='LOC']) { background: #d9e4b9; } .sent button:global([data-tag='O']) { background: #ece3ea; }
+  .en { font-size: .98rem; } .ner .got { text-align: left; }
+  .ner dl { display: flex; gap: clamp(18px, 2.4vw, 40px); margin-top: 26px; padding-top: 18px; border-top: 1px solid rgb(116 57 74 / .25); } .ner dd { font: 400 clamp(1.7rem, 2.6vw, 2.6rem)/1 var(--display); color: var(--wine); } .ner dl div { display: flex; flex-direction: column; gap: 4px; } dt { font-weight: 600; line-height: 1.2; }
+  .evo svg { width: min(100%, 440px); height: auto; margin-inline: auto; overflow: visible; }
+  .evo :global(.dots circle) { stroke: rgb(255 255 255 / .9); stroke-width: .025; transition: opacity .4s; } .evo :global(.dots .dim) { opacity: .28; }
+  .me { transition: transform .7s cubic-bezier(.3, 1.3, .5, 1); } .me circle { fill: var(--wine); stroke: #fff; stroke-width: .05; } .me circle + circle { fill: none; stroke: var(--wine); stroke-width: .035; }
+  .ask { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 24px; margin-top: 16px; } .ask div { grid-column: 1/-1; display: flex; flex-wrap: wrap; gap: 7px; } .ask span { display: flex; justify-content: space-between; font-weight: 600; font-size: .98rem; } .ask input { width: 100%; accent-color: #a85d70; height: 28px; }
+  .ask button { min-height: 42px; padding: 0 15px; border-radius: 99px; border: 1px solid rgb(116 57 74 / .3); background: rgb(255 255 255 / .5); color: var(--wine); font-weight: 600; font-size: .98rem; } .ask [aria-pressed='true'] { background: linear-gradient(100deg, #f4c5cb, #dfd1ec); border-color: #fff; }
+  @media (max-width: 860px) { .rail { --w: 88vw; } article { grid-template-columns: minmax(0, 1fr); align-content: start; align-items: start; } nav { max-width: 100%; overflow-x: auto; scrollbar-width: none; } nav button { padding: 0 14px; flex: none; } .ask { grid-template-columns: minmax(0, 1fr); } .site { width: 78%; } .tag b { font-size: 4.2rem; } }
+</style>
+<script>import '../scripts/projects';</script>
