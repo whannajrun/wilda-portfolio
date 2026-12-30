@@ -6,6 +6,7 @@ import '@fontsource/sometype-mono/latin-500.css';
 import '@fontsource/monsieur-la-doulaise/latin-400.css';
 import '../styles/global.css';
 import { profile } from '../data/portfolio';
+import Analytics from '@vercel/analytics/astro';
 
 const { title = `${profile.first} ${profile.last}, ${profile.role}` } = Astro.props;
 const og = new URL('/og.jpg', Astro.site);
@@ -29,5 +30,5 @@ const og = new URL('/og.jpg', Astro.site);
     <meta property="og:url" content={Astro.site} />
     <meta name="twitter:card" content="summary_large_image" />
   </head>
-  <body><slot /></body>
+  <body><slot /><Analytics /></body>
 </html>
